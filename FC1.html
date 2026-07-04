@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards - Mateo</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#eef3f8;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    width:90%;
+    max-width:800px;
+    text-align:center;
+}
+
+.card{
+    width:100%;
+    height:420px;
+    perspective:1000px;
+    margin-bottom:25px;
+    cursor:pointer;
+}
+
+.inner{
+    position:relative;
+    width:100%;
+    height:100%;
+    transition:transform .6s;
+    transform-style:preserve-3d;
+}
+
+.card.flip .inner{
+    transform:rotateY(180deg);
+}
+
+.face{
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:18px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+    font-size:1.7rem;
+    line-height:1.5;
+    backface-visibility:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.front{
+    background:white;
+}
+
+.back{
+    background:#2c6ef2;
+    color:white;
+    transform:rotateY(180deg);
+}
+
+.controls{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+}
+
+button{
+    border:none;
+    padding:14px 30px;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+    background:#2c6ef2;
+    color:white;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.progress{
+    margin-bottom:20px;
+    font-size:18px;
+    font-weight:bold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="progress" id="progress"></div>
+
+<div class="card" id="card">
+<div class="inner">
+<div class="face front" id="question"></div>
+<div class="face back" id="answer"></div>
+</div>
+</div>
+
+<div class="controls">
+<button onclick="prevCard()">Anterior</button>
+<button onclick="nextCard()">Siguiente</button>
+</div>
+
+</div>
+
+<script>
+
+const flashcards=[
+
+{
+q:"¿Cuántos años transcurrieron aproximadamente entre el final del Antiguo Testamento y el inicio de los eventos del libro de Mateo?",
+a:"Cuatrocientos años."
+},
+
+{
+q:"¿Qué imperio conquistó el Imperio Persa en el 333 a.C. y difundió la cultura griega por el mundo conocido?",
+a:"El Imperio Griego bajo Alejandro Magno."
+},
+
+{
+q:"¿Qué personaje helenista intentó suprimir la cultura judía y persiguió a quienes leían la Torá?",
+a:"Antíoco IV Epífanes."
+},
+
+{
+q:"¿Quiénes fueron los Macabeos y qué lograron?",
+a:"Una familia piadosa de sacerdotes que lideró una revuelta exitosa por la independencia judía."
+},
+
+{
+q:"¿Qué grupo religioso surgió durante el período Macabeo, valorando el separatismo y la obediencia estricta a la ley?",
+a:"Los fariseos."
+},
+
+{
+q:"¿Qué beneficio trajo la Pax Romana para la difusión del evangelio?",
+a:"Un período de ley, orden y paz que facilitó la propagación del evangelio."
+},
+
+{
+q:"¿Qué fue la Septuaginta y por qué fue importante?",
+a:"La traducción del Antiguo Testamento del hebreo al griego, permitiendo a más personas leer las Escrituras."
+},
+
+{
+q:"Menciona dos diferencias clave entre el Templo y las sinagogas en la época de Jesús.",
+a:"El Templo era el centro de sacrificios y adoración, mientras que las sinagogas eran escuelas, centros comunitarios y lugares de enseñanza de las Escrituras."
+},
+
+{
+q:"¿Cuál fue el propósito principal del mensaje del ángel Gabriel a Zacarías sobre Juan el Bautista?",
+a:"Anunciar el nacimiento de Juan y su rol de preparar al pueblo para la venida de Cristo con el espíritu de Elías."
+},
+
+{
+q:"¿Qué implicaba el voto nazareo de Juan el Bautista?",
+a:"Consagración a Dios que incluía no beber vino ni licor y estar lleno del Espíritu Santo desde el nacimiento."
+},
+
+{
+q:"¿Cómo afectaba la esterilidad de Elisabet su imagen social en la cultura hebrea?",
+a:"Se consideraba una señal de desfavor divino y causaba culpa o estigma social."
+},
+
+{
+q:"¿Cuál fue la reacción de María ante el anuncio de Gabriel de que concebiría al Hijo de Dios?",
+a:'Aceptación humilde y con fe: "He aquí la sierva del Señor; hágase conmigo conforme a tu palabra."'
+},
+
+{
+q:'¿Qué significa el nombre "Jesús" en hebreo y cuál es su misión central?',
+a:"Salvador; su misión central es salvar a su pueblo de sus pecados."
+},
+
+{
+q:'¿Qué significa el nombre "Emanuel" y qué revela sobre Jesús?',
+a:'"Dios con nosotros"; revela que Jesús es hombre y Dios a la vez.'
+},
+
+{
+q:"¿Cuál era el objetivo principal de la genealogía de Jesús según Mateo?",
+a:"Demostrar que Jesús es el Mesías y Rey de los judíos, trazando su linaje hasta Abraham y David."
+},
+
+{
+q:"¿Cuál era el objetivo principal de la genealogía de Jesús según Lucas?",
+a:"Enfatizar que Jesús era completamente humano, trazando su linaje hasta Adán para mostrar que vino por todos."
+},
+
+{
+q:"Menciona dos de las cuatro mujeres incluidas en la genealogía de Jesús por Mateo y su significado.",
+a:"Tamar, Rahab, Rut o Betsabé; su inclusión resalta que en Cristo hombres y mujeres son herederos por igual de la gracia y derrumba barreras culturales."
+},
+
+{
+q:'¿Qué significa el término "Evangelios Sinópticos"?',
+a:'"Ver juntos", refiriéndose a Mateo, Marcos y Lucas por describir la vida y enseñanzas de Cristo de manera similar.'
+},
+
+{
+q:"¿Cómo reaccionó Herodes el Grande al enterarse del nacimiento de un nuevo rey de los judíos?",
+a:"Se perturbó, sintió celos por su poder y ordenó la ejecución de los niños varones en Belén."
+},
+
+{
+q:"¿Cómo reaccionaron los magos ante el nacimiento de Jesús?",
+a:"Lo buscaron, lo adoraron y le ofrecieron valiosos tesoros como ofrenda."
+}
+
+];
+
+let index=0;
+
+const q=document.getElementById("question");
+const a=document.getElementById("answer");
+const card=document.getElementById("card");
+const progress=document.getElementById("progress");
+
+function loadCard(){
+
+card.classList.remove("flip");
+
+q.textContent=flashcards[index].q;
+a.textContent=flashcards[index].a;
+
+progress.textContent=`${index+1} / ${flashcards.length}`;
+
+}
+
+card.onclick=()=>card.classList.toggle("flip");
+
+function nextCard(){
+
+index++;
+
+if(index>=flashcards.length) index=0;
+
+loadCard();
+
+}
+
+function prevCard(){
+
+index--;
+
+if(index<0) index=flashcards.length-1;
+
+loadCard();
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(e.key==="ArrowRight") nextCard();
+
+if(e.key==="ArrowLeft") prevCard();
+
+if(e.key===" "){
+
+e.preventDefault();
+
+card.classList.toggle("flip");
+
+}
+
+});
+
+loadCard();
+
+</script>
+
+</body>
+</html>
